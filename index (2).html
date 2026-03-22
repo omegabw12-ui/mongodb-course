@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL – MongoDB | EST Nador</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #1A2B4A;
+  --navy2:   #223360;
+  --gold:    #C8A850;
+  --gold2:   #E6C46A;
+  --gold3:   #F5E0A0;
+  --red:     #B22222;
+  --white:   #FFFFFF;
+  --off:     #F4F2EC;
+  --gray:    #6B7280;
+  --lightgray:#E8E6DF;
+  --dark:    #0D1826;
+  --mono:    'IBM Plex Mono', monospace;
+  --sans:    'Cairo', sans-serif;
+  --display: 'Rajdhani', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--off);color:var(--navy);overflow-x:hidden}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ─── NAV ─── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:var(--navy);
+  border-bottom:3px solid var(--gold);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:60px;
+}
+.logo-area{display:flex;align-items:center;gap:14px}
+.logo-badge{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:16px;font-weight:700;color:var(--navy);
+  border:2px solid var(--gold2);
+}
+.logo-text{display:flex;flex-direction:column;line-height:1.1}
+.logo-text span:first-child{font-family:var(--display);font-size:15px;font-weight:700;color:var(--white);letter-spacing:1px}
+.logo-text span:last-child{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+
+nav{display:flex;gap:0}
+nav a{
+  font-family:var(--display);font-size:13px;font-weight:600;
+  color:rgba(255,255,255,.7);text-decoration:none;
+  padding:0 14px;height:60px;display:flex;align-items:center;
+  letter-spacing:.5px;text-transform:uppercase;
+  border-bottom:3px solid transparent;margin-bottom:-3px;
+  transition:all .2s;
+}
+nav a:hover,nav a.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-meta{font-size:11px;color:var(--gold);font-family:var(--mono);opacity:.7}
+
+/* ─── HERO ─── */
+#hero{
+  min-height:100vh;
+  background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:80px 2rem 4rem;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(200,168,80,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,168,80,.06) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+.hero-glow{
+  position:absolute;width:600px;height:600px;
+  background:radial-gradient(circle, rgba(200,168,80,.12) 0%, transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:800px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(200,168,80,.15);border:1px solid rgba(200,168,80,.3);
+  border-radius:4px;padding:5px 14px;
+  font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:28px;
+}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-title{
+  font-family:var(--display);font-size:clamp(48px,8vw,90px);
+  font-weight:700;color:var(--white);line-height:.95;
+  letter-spacing:-1px;margin-bottom:16px;
+}
+.hero-title span{color:var(--gold)}
+.hero-sub{
+  font-family:var(--display);font-size:clamp(18px,3vw,26px);
+  color:rgba(255,255,255,.5);letter-spacing:4px;text-transform:uppercase;
+  margin-bottom:32px;font-weight:400;
+}
+.hero-info{
+  display:flex;align-items:center;justify-content:center;gap:32px;
+  font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.5);
+  margin-bottom:40px;flex-wrap:wrap;
+}
+.hero-info span{display:flex;align-items:center;gap:6px}
+.hero-info span::before{content:'▸';color:var(--gold)}
+.hero-scroll{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;color:var(--gold);opacity:.7;
+  cursor:pointer;animation:floatY 2s ease-in-out infinite;
+}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.hero-scroll::after{content:'↓';font-size:18px}
+
+/* ─── CHAPTER NAV ─── */
+#chapters{
+  background:var(--dark);
+  border-top:1px solid rgba(200,168,80,.2);
+  border-bottom:1px solid rgba(200,168,80,.2);
+  padding:0 2rem;overflow-x:auto;
+  display:flex;white-space:nowrap;
+  position:sticky;top:60px;z-index:100;
+}
+.ch-btn{
+  font-family:var(--display);font-size:13px;font-weight:600;
+  color:rgba(255,255,255,.5);text-decoration:none;
+  padding:14px 18px;display:inline-flex;align-items:center;gap:6px;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;white-space:nowrap;
+  background:none;border:none;border-bottom:2px solid transparent;
+}
+.ch-btn:hover,.ch-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ch-num{
+  font-family:var(--mono);font-size:10px;
+  background:rgba(200,168,80,.15);color:var(--gold);
+  padding:2px 6px;border-radius:3px;
+}
+
+/* ─── SECTION ─── */
+.section{padding:80px 2rem;max-width:1100px;margin:0 auto}
+.section-header{margin-bottom:48px}
+.section-tag{
+  font-family:var(--mono);font-size:11px;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.section-tag::before{content:'';width:24px;height:1px;background:var(--gold)}
+.section-title{
+  font-family:var(--display);font-size:clamp(32px,4vw,52px);
+  font-weight:700;color:var(--navy);line-height:1;
+}
+.section-title span{color:var(--gold)}
+.section-desc{margin-top:12px;color:var(--gray);font-size:15px;max-width:600px;line-height:1.7}
+
+/* ─── DARK SECTION ─── */
+.dark-section{background:var(--navy);color:var(--white)}
+.dark-section .section-title{color:var(--white)}
+.dark-section .section-desc{color:rgba(255,255,255,.6)}
+
+/* ─── INFO CARDS ─── */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:32px}
+.info-card{
+  background:var(--white);border:1px solid var(--lightgray);
+  border-radius:6px;padding:24px;
+  border-top:3px solid var(--gold);
+  transition:transform .2s,box-shadow .2s;
+}
+.info-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,43,74,.1)}
+.ic-icon{font-size:28px;margin-bottom:12px}
+.ic-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.ic-desc{font-size:13px;color:var(--gray);line-height:1.6}
+.ic-tag{
+  display:inline-block;margin-top:10px;
+  font-family:var(--mono);font-size:10px;
+  background:rgba(200,168,80,.15);color:var(--gold);
+  padding:3px 8px;border-radius:3px;
+}
+
+/* ─── COMPARISON TABLE ─── */
+.comp-wrap{overflow-x:auto;margin-top:32px}
+.comp-table{width:100%;border-collapse:collapse;font-size:14px}
+.comp-table th{
+  background:var(--navy);color:var(--gold);
+  font-family:var(--display);font-size:15px;font-weight:600;
+  padding:14px 20px;text-align:left;letter-spacing:.5px;
+}
+.comp-table th:first-child{border-radius:6px 0 0 0}
+.comp-table th:last-child{border-radius:0 6px 0 0}
+.comp-table td{padding:12px 20px;border-bottom:1px solid var(--lightgray)}
+.comp-table tr:hover td{background:rgba(200,168,80,.05)}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table td:first-child{font-family:var(--mono);color:var(--red);font-weight:500}
+.comp-table td:last-child{font-family:var(--mono);color:var(--navy);font-weight:600}
+
+/* ─── CMD TABS ─── */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid var(--lightgray);margin-bottom:24px;overflow-x:auto}
+.tab{
+  font-family:var(--display);font-size:13px;font-weight:600;
+  color:var(--gray);padding:10px 18px;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-2px;
+  white-space:nowrap;transition:all .15s;letter-spacing:.3px;
+  background:none;border:none;border-bottom:2px solid transparent;
+}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ─── CODE BLOCK ─── */
+.code-block{
+  background:var(--dark);border-radius:6px;
+  border:1px solid rgba(200,168,80,.2);
+  overflow:hidden;margin:10px 0;
+}
+.code-header{
+  background:rgba(200,168,80,.1);padding:8px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(200,168,80,.15);
+}
+.code-lang{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1px}
+.code-dots{display:flex;gap:5px}
+.code-dots span{width:10px;height:10px;border-radius:50%}
+.code-dots span:nth-child(1){background:#ff5f57}
+.code-dots span:nth-child(2){background:#febc2e}
+.code-dots span:nth-child(3){background:#28c840}
+pre{padding:16px;font-family:var(--mono);font-size:13px;line-height:1.7;overflow-x:auto;color:#e8e6df}
+pre .kw{color:var(--gold2)}
+pre .str{color:#7ec9a0}
+pre .op{color:#d4888f}
+pre .cm{color:#666;font-style:italic}
+pre .fn{color:#79b8ff}
+
+/* ─── OPERATOR CARDS ─── */
+.op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.op-card{
+  background:var(--white);border:1px solid var(--lightgray);
+  border-radius:6px;padding:16px;
+  border-left:3px solid var(--navy2);
+  transition:border-color .2s;
+}
+.op-card:hover{border-left-color:var(--gold)}
+.op-name{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--gold);margin-bottom:4px}
+.op-desc{font-size:12px;color:var(--gray)}
+
+/* ─── EVALUATION ─── */
+.eval-intro{
+  background:var(--navy);border-radius:8px;padding:32px;
+  border:1px solid rgba(200,168,80,.3);
+  margin-bottom:40px;display:flex;align-items:center;gap:32px;
+  flex-wrap:wrap;
+}
+.eval-logo{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:28px;font-weight:700;color:var(--navy);
+  flex-shrink:0;
+}
+.eval-meta{flex:1;min-width:200px}
+.eval-meta h2{font-family:var(--display);font-size:26px;color:var(--white);margin-bottom:4px}
+.eval-meta p{color:rgba(255,255,255,.6);font-size:13px}
+.eval-stats{display:flex;gap:20px;flex-wrap:wrap}
+.eval-stat{text-align:center}
+.eval-stat-num{font-family:var(--display);font-size:28px;font-weight:700;color:var(--gold)}
+.eval-stat-lbl{font-size:11px;color:rgba(255,255,255,.5);font-family:var(--mono);text-transform:uppercase}
+
+/* ─── QUESTION CARDS ─── */
+.q-part{margin-bottom:40px}
+.q-part-title{
+  font-family:var(--display);font-size:22px;font-weight:700;
+  color:var(--navy);margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.q-part-title::before{
+  content:'';width:4px;height:24px;background:var(--gold);border-radius:2px
+}
+.q-card{
+  background:var(--white);border:1px solid var(--lightgray);
+  border-radius:6px;margin-bottom:14px;overflow:hidden;
+}
+.q-head{
+  padding:16px 20px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:background .15s;
+  justify-content:space-between;
+}
+.q-head:hover{background:rgba(200,168,80,.05)}
+.q-num{
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  background:var(--navy);color:var(--gold);
+  padding:4px 10px;border-radius:3px;flex-shrink:0;
+}
+.q-text{font-size:14px;color:var(--navy);font-weight:600;flex:1}
+.q-pts{
+  font-family:var(--mono);font-size:11px;
+  background:rgba(200,168,80,.15);color:var(--gold);
+  padding:3px 8px;border-radius:3px;flex-shrink:0;
+}
+.q-chevron{font-size:12px;color:var(--gray);transition:transform .2s}
+.q-card.open .q-chevron{transform:rotate(90deg)}
+.q-body{display:none;padding:0 20px 20px;border-top:1px solid var(--lightgray)}
+.q-card.open .q-body{display:block}
+.q-body p{font-size:13px;color:var(--gray);margin-top:12px;line-height:1.7}
+.corr-box{
+  margin-top:14px;background:var(--dark);border-radius:6px;
+  border-left:3px solid var(--gold);
+  padding:14px 16px;
+}
+.corr-label{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
+.corr-code{font-family:var(--mono);font-size:13px;color:#e8e6df;line-height:1.8}
+.corr-code .kw{color:var(--gold2)}
+.corr-code .str{color:#7ec9a0}
+.corr-expl{
+  margin-top:10px;background:rgba(200,168,80,.06);
+  border:1px solid rgba(200,168,80,.2);border-radius:4px;
+  padding:10px 14px;font-size:12px;color:var(--gray);line-height:1.6;
+}
+.badge-diff{
+  display:inline-block;font-family:var(--mono);font-size:10px;
+  padding:2px 8px;border-radius:3px;flex-shrink:0;
+}
+.easy{background:rgba(40,200,100,.12);color:#28c864}
+.med{background:rgba(254,188,46,.12);color:#febc2e}
+.hard{background:rgba(210,60,60,.15);color:#d23c3c}
+
+/* ─── DS SECTION ─── */
+.ds-sheet{
+  background:var(--white);border:1px solid var(--lightgray);
+  border-radius:8px;overflow:hidden;margin-bottom:30px;
+}
+.ds-header{
+  background:var(--navy);padding:20px 28px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.ds-school{font-family:var(--display);font-size:20px;font-weight:700;color:var(--white)}
+.ds-school small{display:block;font-size:12px;color:var(--gold);letter-spacing:1px;font-weight:400}
+.ds-divider{width:1px;height:40px;background:rgba(255,255,255,.2)}
+.ds-info{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.ds-info p{font-size:12px;color:rgba(255,255,255,.6);font-family:var(--mono)}
+.ds-info p span{color:var(--white);font-weight:500}
+.ds-body{padding:28px}
+.ds-instructions{
+  background:rgba(200,168,80,.08);border:1px solid rgba(200,168,80,.25);
+  border-radius:4px;padding:14px 18px;margin-bottom:28px;
+}
+.ds-instructions p{font-size:13px;color:var(--gray);line-height:1.6}
+.ds-instructions strong{color:var(--navy)}
+.ds-ex{margin-bottom:28px}
+.ds-ex-title{
+  font-family:var(--display);font-size:18px;font-weight:700;
+  color:var(--navy);padding-bottom:8px;
+  border-bottom:2px solid var(--gold);margin-bottom:16px;
+  display:flex;justify-content:space-between;
+}
+.ds-ex-title span{font-family:var(--mono);font-size:13px;color:var(--gold)}
+.ds-q{margin-bottom:14px}
+.ds-q-text{font-size:14px;color:var(--navy);margin-bottom:6px}
+.ds-q-text strong{color:var(--navy2)}
+.answer-area{
+  border:1px dashed var(--lightgray);border-radius:4px;
+  min-height:60px;padding:10px;
+  font-family:var(--mono);font-size:13px;color:var(--gray);
+  background:var(--off);
+  display:flex;align-items:center;
+}
+.answer-area.filled{background:var(--dark);color:#e8e6df;border-color:rgba(200,168,80,.3)}
+.show-answer-btn{
+  margin-top:8px;
+  font-family:var(--mono);font-size:11px;
+  background:transparent;border:1px solid var(--lightgray);
+  padding:5px 12px;border-radius:3px;
+  cursor:pointer;color:var(--gray);transition:all .15s;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.show-answer-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ─── SÉANCE 05 BADGE ─── */
+.s05-marker{background:rgba(178,34,34,.2);color:#e05555}
+.s05-banner{
+  background:linear-gradient(135deg,var(--navy) 60%,#2a1a1a);
+  border-top:4px solid var(--red);border-bottom:4px solid var(--red);
+  padding:36px 2rem;text-align:center;
+}
+.s05-banner h2{font-family:var(--display);font-size:clamp(28px,5vw,52px);font-weight:700;color:var(--white)}
+.s05-banner h2 span{color:#e05555}
+.s05-banner p{color:rgba(255,255,255,.5);font-size:14px;margin-top:8px;font-family:var(--mono);letter-spacing:1px}
+.regex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:24px}
+.regex-card{background:var(--white);border:1px solid var(--lightgray);border-radius:6px;padding:18px;border-left:3px solid var(--red);transition:border-color .2s}
+.regex-card:hover{border-left-color:var(--gold)}
+.rx-sym{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--red);margin-bottom:6px}
+.rx-desc{font-size:13px;color:var(--gray);line-height:1.5}
+.rx-ex{font-family:var(--mono);font-size:11px;background:var(--off);padding:4px 8px;border-radius:3px;margin-top:8px;color:var(--navy)}
+.array-op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.aop-card{background:var(--white);border:1px solid var(--lightgray);border-radius:6px;padding:16px;border-top:3px solid var(--navy2)}
+.aop-name{font-family:var(--mono);font-size:14px;color:#e05555;font-weight:600;margin-bottom:4px}
+.aop-desc{font-size:12px;color:var(--gray);line-height:1.5}
+.comp-op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.cop-card{background:var(--white);border:1px solid var(--lightgray);border-radius:6px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.cop-sym{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--gold);min-width:60px}
+.cop-info strong{display:block;font-size:13px;color:var(--navy);margin-bottom:2px}
+.cop-info span{font-size:11px;color:var(--gray);font-family:var(--mono)}
+footer{
+  background:var(--dark);border-top:3px solid var(--gold);
+  padding:40px 2rem 20px;
+}
+.foot-inner{max-width:1100px;margin:0 auto}
+.foot-top{display:flex;gap:40px;flex-wrap:wrap;margin-bottom:32px}
+.foot-brand{flex:1;min-width:200px}
+.foot-brand-name{font-family:var(--display);font-size:22px;font-weight:700;color:var(--white);margin-bottom:4px}
+.foot-brand-sub{font-size:12px;color:var(--gold);font-family:var(--mono);letter-spacing:1px}
+.foot-brand p{margin-top:12px;font-size:13px;color:rgba(255,255,255,.4);line-height:1.6}
+.foot-col h4{font-family:var(--display);font-size:15px;font-weight:600;color:var(--gold);margin-bottom:12px;letter-spacing:.5px}
+.foot-col ul{list-style:none}
+.foot-col ul li{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:6px;cursor:pointer;transition:color .15s}
+.foot-col ul li:hover{color:var(--gold)}
+.foot-bottom{
+  border-top:1px solid rgba(255,255,255,.1);padding-top:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.foot-bottom p{font-size:12px;color:rgba(255,255,255,.3);font-family:var(--mono)}
+.foot-bottom span{color:var(--gold)}
+
+/* ─── PROGRESS BAR ─── */
+#progress{
+  position:fixed;top:60px;left:0;height:2px;
+  background:var(--gold);z-index:999;transition:width .1s;width:0;
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:700px){
+  nav{display:none}
+  .hero-title{font-size:52px}
+  .eval-intro{gap:16px}
+  .ds-info{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <div class="logo-area">
+    <div class="logo-badge">EST</div>
+    <div class="logo-text">
+      <span>Université Mohammed Premier</span>
+      <span>École Supérieure de Technologie · Nador</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#cours" onclick="setActive(this)">S03</a>
+    <a href="#crud" onclick="setActive(this)">CRUD</a>
+    <a href="#s05" onclick="setActive(this)">S05</a>
+    <a href="#evaluation" onclick="setActive(this)">Éval.</a>
+    <a href="#ds" onclick="setActive(this)">DS</a>
+    <a href="#evaluation2" onclick="setActive(this)">Éval.2</a>
+    <a href="#ds2" onclick="setActive(this)">DS2</a>
+  </nav>
+  <div class="nav-meta">NoSQL · S03 + S05</div>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span>Bases de données NoSQL · Séance 03</span>
+    </div>
+    <h1 class="hero-title">Mongo<span>DB</span></h1>
+    <p class="hero-sub">Ingénierie Logicielle &amp; Cybersécurité</p>
+    <div class="hero-info">
+      <span>1ère Année</span>
+      <span>EST Nador</span>
+      <span>Moustafa Al yarrudi</span>
+      <span>Durée : 2h00</span>
+    </div>
+    <div class="hero-scroll" onclick="document.getElementById('cours').scrollIntoView({behavior:'smooth'})">
+      Commencer le cours
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER NAV -->
+<div id="chapters">
+  <button class="ch-btn active" onclick="scrollTo('cours',this)"><span class="ch-num">01</span> Introduction</button>
+  <button class="ch-btn" onclick="scrollTo('comparaison',this)"><span class="ch-num">02</span> SQL vs MongoDB</button>
+  <button class="ch-btn" onclick="scrollTo('installation',this)"><span class="ch-num">03</span> Installation</button>
+  <button class="ch-btn" onclick="scrollTo('crud',this)"><span class="ch-num">04</span> CRUD</button>
+  <button class="ch-btn" onclick="scrollTo('operateurs',this)"><span class="ch-num">05</span> Opérateurs</button>
+  <button class="ch-btn" onclick="scrollTo('recherche',this)"><span class="ch-num">06</span> Recherche</button>
+  <button class="ch-btn" onclick="scrollTo('evaluation',this)"><span class="ch-num">07</span> Éval. S03</button>
+  <button class="ch-btn" onclick="scrollTo('ds',this)"><span class="ch-num">08</span> DS S03</button>
+  <button class="ch-btn" onclick="scrollTo('s05',this)"><span class="ch-num s05-marker">09</span> Regex & Arrays</button>
+  <button class="ch-btn" onclick="scrollTo('operateurscomp',this)"><span class="ch-num s05-marker">10</span> Opérateurs S05</button>
+  <button class="ch-btn" onclick="scrollTo('evaluation2',this)"><span class="ch-num s05-marker">11</span> Éval. S05</button>
+  <button class="ch-btn" onclick="scrollTo('ds2',this)"><span class="ch-num s05-marker">12</span> DS S05</button>
+</div>
+
+<!-- ─── 01 INTRODUCTION ─── -->
+<div id="cours">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 01</div>
+    <h2 class="section-title">Présentation de <span>MongoDB</span></h2>
+    <p class="section-desc">MongoDB est un SGBD NoSQL orienté documents, conçu pour stocker, interroger et gérer des données semi-structurées à grande échelle.</p>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="ic-icon">📅</div>
+      <div class="ic-title">Création</div>
+      <div class="ic-desc">Créé en 2007, MongoDB est développé en C++ et distribué en open-source sous licence SSPL.</div>
+      <div class="ic-tag">Open Source · C++</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">📄</div>
+      <div class="ic-title">Orienté Documents</div>
+      <div class="ic-desc">Les données sont stockées sous format JSON (en entrée) et BSON — Binary JSON — en interne.</div>
+      <div class="ic-tag">JSON → BSON</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">⚡</div>
+      <div class="ic-title">Fonctionnalités SQL</div>
+      <div class="ic-desc">Supporte count, group by, order by, sum… et s'interface via une console JavaScript.</div>
+      <div class="ic-tag">Drivers : JS · Python · PHP · Java</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">🌍</div>
+      <div class="ic-title">Popularité</div>
+      <div class="ic-desc">SGBD NoSQL le plus populaire en 2017. Utilisé par MTV, Disney, Doodle et des milliers d'entreprises.</div>
+      <div class="ic-tag">#1 NoSQL · 2017</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 02 COMPARAISON ─── -->
+<div id="comparaison" style="background:var(--white)">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 02</div>
+    <h2 class="section-title">SQL <span>vs</span> MongoDB</h2>
+    <p class="section-desc">Les concepts SQL ont des équivalents directs dans MongoDB, mais avec une flexibilité structurelle bien supérieure.</p>
+  </div>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr><th>Concept SQL</th><th>Équivalent MongoDB</th><th>Différence clé</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Base de données</td><td>Base de données</td><td>Identique</td></tr>
+        <tr><td>Table</td><td>Collection</td><td>Pas de schéma fixe</td></tr>
+        <tr><td>Enregistrement / Tuple</td><td>Document</td><td>Format JSON/BSON flexible</td></tr>
+        <tr><td>Colonne</td><td>Champ (Field)</td><td>Chaque document peut avoir ses propres champs</td></tr>
+        <tr><td>Clé primaire</td><td>_id (ObjectId)</td><td>Généré automatiquement par MongoDB</td></tr>
+        <tr><td>JOIN</td><td>$lookup (Aggregation)</td><td>Dénormalisation encouragée</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:24px;background:rgba(178,34,34,.06);border:1px solid rgba(178,34,34,.2);border-radius:6px;padding:16px 20px">
+    <strong style="color:var(--red);font-family:var(--display);font-size:16px">⚠ Point clé à retenir</strong>
+    <p style="margin-top:6px;font-size:13px;color:var(--gray);line-height:1.7">En BDR, tous les tuples d'une table ont <strong>les mêmes colonnes</strong>. Dans une collection MongoDB, les documents peuvent avoir des <strong>champs complètement différents</strong> — aucune contrainte de schéma imposée.</p>
+  </div>
+</div>
+</div>
+
+<!-- ─── 03 INSTALLATION ─── -->
+<div id="installation">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 03</div>
+    <h2 class="section-title">Installation &amp; <span>Commandes</span></h2>
+    <p class="section-desc">Mise en place de MongoDB et commandes essentielles du shell.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap">
+    <div>
+      <h3 style="font-family:var(--display);font-size:18px;margin-bottom:16px;color:var(--navy)">Étapes d'installation</h3>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:14px;flex-shrink:0">1</div>
+          <div><p style="font-size:14px;color:var(--navy);font-weight:600">Télécharger MongoDB Community Server</p><p style="font-size:12px;color:var(--gray);margin-top:2px">mongodb.com → Download Center → Community Server → choisir OS</p></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:14px;flex-shrink:0">2</div>
+          <div><p style="font-size:14px;color:var(--navy);font-weight:600">Installer le fichier téléchargé</p><p style="font-size:12px;color:var(--gray);margin-top:2px">Suivre l'assistant d'installation standard</p></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:14px;flex-shrink:0">3</div>
+          <div><p style="font-size:14px;color:var(--navy);font-weight:600">Créer le répertoire de données</p><p style="font-size:12px;color:var(--gray);margin-top:2px">Sous Windows : créer <code style="background:var(--off);padding:1px 5px;border-radius:3px">C:\data\db</code> — répertoire par défaut de MongoDB</p></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:var(--display);font-size:18px;margin-bottom:16px;color:var(--navy)">Commandes principales</h3>
+      <div class="op-grid" style="grid-template-columns:1fr">
+        <div class="op-card"><div class="op-name">mongod</div><div class="op-desc">Démarrer le serveur MongoDB</div></div>
+        <div class="op-card"><div class="op-name">mongo</div><div class="op-desc">Ouvrir le shell JavaScript client</div></div>
+        <div class="op-card"><div class="op-name">mongoimport</div><div class="op-desc">Importer une base de données</div></div>
+        <div class="op-card"><div class="op-name">mongoexport</div><div class="op-desc">Exporter une base de données</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 04 CRUD ─── -->
+<div id="crud" style="background:var(--white)">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 04</div>
+    <h2 class="section-title">Opérations <span>CRUD</span></h2>
+    <p class="section-desc">Create, Read, Update, Delete — les quatre opérations fondamentales sur les documents MongoDB.</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('bd-tab','tab-bd',this)">Base de données</button>
+    <button class="tab" onclick="showTab('col-tab','tab-col',this)">Collections</button>
+    <button class="tab" onclick="showTab('ins-tab','tab-ins',this)">Insertion</button>
+    <button class="tab" onclick="showTab('upd-tab','tab-upd',this)">Modification</button>
+    <button class="tab" onclick="showTab('del-tab','tab-del',this)">Suppression</button>
+  </div>
+
+  <!-- BD -->
+  <div id="bd-tab" class="tab-content active">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:12px">Connexion / Création</p>
+        <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Se connecter (crée si inexistante)</span>
+<span class="kw">use</span> nomBD
+
+<span class="cm">// Via commande shell</span>
+<span class="fn">mongo</span> --port 27017 nomBD
+
+<span class="cm">// Lister les bases</span>
+<span class="kw">show</span> dbs;
+
+<span class="cm">// Aide</span>
+db.<span class="fn">help</span>();</pre></div>
+        <div style="background:rgba(200,168,80,.08);border:1px solid rgba(200,168,80,.2);border-radius:4px;padding:10px 14px;font-size:12px;color:var(--gray);margin-top:10px">
+          💡 Par défaut : bases <strong>admin</strong> et <strong>local</strong>. Sans connexion → base <strong>test</strong>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:12px">Suppression</p>
+        <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Supprimer la base courante</span>
+db.<span class="fn">dropDatabase</span>();
+
+<span class="cm">// Autre syntaxe</span>
+db.<span class="fn">runCommand</span>({<span class="str">dropDatabase</span>: 1});</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collections -->
+  <div id="col-tab" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Créer directement</span>
+db.<span class="fn">createCollection</span>(<span class="str">'personne'</span>);
+
+<span class="cm">// Créer implicitement (en insérant)</span>
+db.personne.<span class="fn">insert</span>({<span class="str">nom</span>: <span class="str">"Wick"</span>, <span class="str">prenom</span>: <span class="str">"john"</span>})
+
+<span class="cm">// Lister les collections</span>
+<span class="kw">show</span> collections
+
+<span class="cm">// Supprimer une collection</span>
+db.nomCollection.<span class="fn">drop</span>();</pre></div>
+    <div style="margin-top:14px;background:rgba(178,34,34,.06);border:1px solid rgba(178,34,34,.2);border-radius:4px;padding:10px 14px;font-size:12px;color:var(--gray)">
+      📌 Chaque document possède un champ <code style="color:var(--red)">_id</code> unique — attribué par l'utilisateur ou généré automatiquement par MongoDB (ObjectId).
+    </div>
+  </div>
+
+  <!-- Insertion -->
+  <div id="ins-tab" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Insérer un document</span>
+db.nomCollection.<span class="fn">insert</span>({<span class="str">clé1</span>: <span class="str">'val1'</span>, <span class="str">clé2</span>: <span class="str">'val2'</span>})
+
+<span class="cm">// Avec variable + save (écrase si _id existe)</span>
+obj = {<span class="str">clé1</span>: <span class="str">'val1'</span>, <span class="str">clé2</span>: <span class="str">'val2'</span>}
+db.nomCollection.<span class="fn">save</span>(obj)
+
+<span class="cm">// Insérer plusieurs documents en une fois</span>
+db.nomCollection.<span class="fn">insert</span>([
+  {<span class="str">clé1</span>: <span class="str">'val1'</span>, <span class="str">clé2</span>: <span class="str">'val2'</span>},
+  {<span class="str">cléN</span>: <span class="str">'valN'</span>, <span class="str">cléM</span>: <span class="str">'valM'</span>}
+])
+
+<span class="cm">// Vérifier l'insertion</span>
+db.nomCollection.<span class="fn">find</span>()</pre></div>
+  </div>
+
+  <!-- Modification -->
+  <div id="upd-tab" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Modifier un champ ($set)</span>
+db.personne.<span class="fn">update</span>({<span class="str">nom</span>: <span class="str">"bob"</span>}, {<span class="op">$set</span>:{<span class="str">ville</span>:<span class="str">'Marseille'</span>}})
+
+<span class="cm">// Modifier TOUS les documents correspondants</span>
+db.personne.<span class="fn">update</span>({<span class="str">nom</span>:<span class="str">"bob"</span>}, {<span class="op">$set</span>:{<span class="str">ville</span>:<span class="str">'Marseille'</span>}}, {<span class="str">multi</span>:<span class="kw">true</span>})
+
+<span class="cm">// Supprimer un champ ($unset)</span>
+db.personne.<span class="fn">update</span>({<span class="str">nom</span>:<span class="str">"bob"</span>}, {<span class="op">$unset</span>:{<span class="str">prenom</span>:1}})
+
+<span class="cm">// Incrémenter ($inc)</span>
+db.personne.<span class="fn">update</span>({<span class="str">nom</span>:<span class="str">"bob"</span>}, {<span class="op">$inc</span>:{<span class="str">age</span>:20}})
+
+<span class="cm">// Renommer un champ ($rename) — tous les docs</span>
+db.personne.<span class="fn">updateMany</span>({}, {<span class="op">$rename</span>:{<span class="str">nom</span>:<span class="str">'name'</span>}})
+
+<span class="cm">// Plusieurs modifications en une seule requête</span>
+db.personne.<span class="fn">update</span>({<span class="str">nom</span>:<span class="str">"bob"</span>}, {<span class="op">$inc</span>:{<span class="str">age</span>:20}, <span class="op">$unset</span>:{<span class="str">prenom</span>:1}})</pre></div>
+  </div>
+
+  <!-- Suppression -->
+  <div id="del-tab" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Supprimer tous les docs nom = "bob"</span>
+db.personne.<span class="fn">remove</span>({<span class="str">nom</span>: <span class="str">"bob"</span>})
+
+<span class="cm">// Supprimer uniquement le premier</span>
+db.personne.<span class="fn">deleteOne</span>({<span class="str">nom</span>: <span class="str">"bob"</span>})
+
+<span class="cm">// Supprimer tous les correspondants</span>
+db.personne.<span class="fn">deleteMany</span>({<span class="str">nom</span>: <span class="str">"bob"</span>})</pre></div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 05 OPERATEURS ─── -->
+<div id="operateurs">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 05</div>
+    <h2 class="section-title">Opérateurs de <span>Modification</span></h2>
+    <p class="section-desc">MongoDB fournit des opérateurs spécialisés pour modifier les documents sans les réécrire entièrement.</p>
+  </div>
+  <div class="op-grid">
+    <div class="op-card"><div class="op-name">$set</div><div class="op-desc">Modifier la valeur d'un champ (le crée s'il n'existe pas)</div></div>
+    <div class="op-card"><div class="op-name">$unset</div><div class="op-desc">Supprimer un champ du document</div></div>
+    <div class="op-card"><div class="op-name">$inc</div><div class="op-desc">Incrémenter (ou décrémenter) la valeur d'un champ numérique</div></div>
+    <div class="op-card"><div class="op-name">$mul</div><div class="op-desc">Multiplier la valeur d'un champ par une valeur spécifiée</div></div>
+    <div class="op-card"><div class="op-name">$rename</div><div class="op-desc">Renommer un champ dans tous les documents</div></div>
+    <div class="op-card"><div class="op-name">$min</div><div class="op-desc">Modifier si la valeur actuelle est supérieure à la valeur min</div></div>
+    <div class="op-card"><div class="op-name">$max</div><div class="op-desc">Modifier si la valeur actuelle est inférieure à la valeur max</div></div>
+    <div class="op-card"><div class="op-name">$currentDate</div><div class="op-desc">Définir un champ à la date et l'heure courante</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 06 RECHERCHE ─── -->
+<div id="recherche" style="background:var(--white)">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 06</div>
+    <h2 class="section-title">Recherche &amp; <span>Affichage</span></h2>
+    <p class="section-desc">La méthode find() permet de récupérer, filtrer, trier et limiter les résultats.</p>
+  </div>
+  <div class="code-block"><div class="code-header"><span class="code-lang">MONGO SHELL – find() complet</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre><span class="cm">// Tous les documents</span>
+db.personne.<span class="fn">find</span>()
+
+<span class="cm">// Avec critère de recherche</span>
+db.personne.<span class="fn">find</span>({<span class="str">nom</span>: <span class="str">"bob"</span>})
+
+<span class="cm">// Compter les résultats</span>
+db.personne.<span class="fn">find</span>({<span class="str">nom</span>: <span class="str">"bob"</span>}).<span class="fn">count</span>()
+
+<span class="cm">// Affichage formaté JSON</span>
+db.personne.<span class="fn">find</span>().<span class="fn">pretty</span>();
+
+<span class="cm">// Projection : afficher seulement certains champs</span>
+db.personne.<span class="fn">find</span>({}, {<span class="str">nom</span>:1})          <span class="cm">// nom + _id</span>
+db.personne.<span class="fn">find</span>({}, {<span class="str">nom</span>:1, <span class="op">_id</span>: 0})  <span class="cm">// nom seulement</span>
+
+<span class="cm">// Tri croissant (1) / décroissant (-1)</span>
+db.personne.<span class="fn">find</span>().<span class="fn">sort</span>({<span class="str">name</span>: 1})
+db.personne.<span class="fn">find</span>().<span class="fn">sort</span>({<span class="str">name</span>: -1})
+
+<span class="cm">// Limiter le nombre de résultats</span>
+db.personne.<span class="fn">find</span>().<span class="fn">limit</span>(2)
+
+<span class="cm">// Sauter N documents</span>
+db.personne.<span class="fn">find</span>().<span class="fn">skip</span>(2)
+
+<span class="cm">// Combiner : tri + limite</span>
+db.personne.<span class="fn">find</span>().<span class="fn">sort</span>({<span class="str">name</span>: -1}).<span class="fn">limit</span>(2)
+
+<span class="cm">// Premier document uniquement</span>
+db.personne.<span class="fn">findOne</span>()</pre></div>
+</div>
+</div>
+
+<!-- ─── 07 ÉVALUATION ─── -->
+<div id="evaluation" style="background:var(--navy)">
+<div class="section dark-section">
+  <div class="section-header">
+    <div class="section-tag" style="color:var(--gold2)">Chapitre 07</div>
+    <h2 class="section-title">Évaluation <span>formative</span></h2>
+    <p class="section-desc">Questions de révision couvrant tout le cours. Cliquez sur chaque question pour révéler la correction.</p>
+  </div>
+
+  <div class="eval-intro">
+    <div class="eval-logo">EST</div>
+    <div class="eval-meta">
+      <h2>Test de révision — MongoDB</h2>
+      <p>Filière : Ingénierie Logicielle et Cybersécurité · 1ère Année</p>
+    </div>
+    <div class="eval-stats">
+      <div class="eval-stat"><div class="eval-stat-num">15</div><div class="eval-stat-lbl">Questions</div></div>
+      <div class="eval-stat"><div class="eval-stat-num">30</div><div class="eval-stat-lbl">Points</div></div>
+      <div class="eval-stat"><div class="eval-stat-num">3</div><div class="eval-stat-lbl">Parties</div></div>
+    </div>
+  </div>
+
+  <!-- Partie A -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie A — Concepts fondamentaux <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(10 pts)</span></div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q1</span>
+        <span class="q-text">Qu'est-ce que MongoDB ? Citez 3 caractéristiques.</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">MongoDB est un SGBD NoSQL orienté documents :<br>1. Créé en 2007, open-source, développé en C++<br>2. Données stockées en JSON / BSON (Binary JSON)<br>3. Drivers disponibles pour JS, Python, PHP, Java…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q2</span>
+        <span class="q-text">Complétez : Table SQL = _____ ; Tuple SQL = _____</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">Table SQL = <span class="kw">Collection</span> MongoDB<br>Tuple SQL = <span class="kw">Document</span> MongoDB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q3</span>
+        <span class="q-text">Quelle est la différence entre JSON et BSON ?</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">JSON = format texte lisible par l'humain (entrée/sortie)<br>BSON = Binary JSON = format binaire de stockage interne<br>MongoDB reçoit du JSON et le stocke en BSON.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q4</span>
+        <span class="q-text">Que se passe-t-il si on utilise `use maBase` et que maBase n'existe pas ?</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">MongoDB crée automatiquement la base si elle n'existe pas encore.<br>"Si la base de données n'existe pas, elle sera créée."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q5</span>
+        <span class="q-text">Citez les 6 types de données supportés par MongoDB.</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">Number · Boolean · String · Array · Object · Null</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partie B -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie B — Requêtes pratiques <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(12 pts)</span></div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q6</span>
+        <span class="q-text">Écrire la requête pour insérer : { nom:"Alami", prenom:"Youssef", age:22, ville:"Fes", note:15 }</span>
+        <span class="badge-diff easy">Facile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">insert</span>({<br>&nbsp; <span class="str">nom</span>: <span class="str">"Alami"</span>, <span class="str">prenom</span>: <span class="str">"Youssef"</span>,<br>&nbsp; <span class="str">age</span>: 22, <span class="str">ville</span>: <span class="str">"Fes"</span>, <span class="str">note</span>: 15<br>})</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q7</span>
+        <span class="q-text">Mettre à jour la ville de TOUS les étudiants nommés "Alami" en "Oujda"</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">updateMany</span>({<span class="str">nom</span>:<span class="str">"Alami"</span>}, {<span class="op">$set</span>:{<span class="str">ville</span>:<span class="str">"Oujda"</span>}})</div>
+        </div>
+        <div class="corr-expl">Sans updateMany (ou {multi:true}), seul le <strong>premier</strong> document serait modifié.</div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q8</span>
+        <span class="q-text">Afficher uniquement le nom et prénom (sans _id) de tous les étudiants</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">find</span>({}, {<span class="str">nom</span>:1, <span class="str">prenom</span>:1, <span class="op">_id</span>:0})</div>
+        </div>
+        <div class="corr-expl">1 = afficher le champ · 0 = masquer le champ. Le _id est affiché par défaut, il faut explicitement le mettre à 0 pour le masquer.</div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q9</span>
+        <span class="q-text">Afficher les 3 premiers étudiants triés par note décroissante</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">find</span>().<span class="fn">sort</span>({<span class="str">note</span>: -1}).<span class="fn">limit</span>(3)</div>
+        </div>
+        <div class="corr-expl">sort({note:-1}) = décroissant · sort({note:1}) = croissant</div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q10</span>
+        <span class="q-text">En une seule requête : incrémenter l'âge de 1 ET supprimer le champ "ville" pour "Alami"</span>
+        <span class="badge-diff hard">Difficile</span>
+        <span class="q-pts">4 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">update</span>(<br>&nbsp; {<span class="str">nom</span>: <span class="str">"Alami"</span>},<br>&nbsp; {<span class="op">$inc</span>: {<span class="str">age</span>: 1}, <span class="op">$unset</span>: {<span class="str">ville</span>: 1}}<br>)</div>
+        </div>
+        <div class="corr-expl">On peut combiner plusieurs opérateurs ($set, $inc, $unset…) dans un seul update().</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Partie C -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie C — Analyse et raisonnement <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(8 pts)</span></div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q11</span>
+        <span class="q-text">Quelle est la différence entre remove() et drop() ?</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">remove() → supprime des <span class="kw">documents</span> dans une collection<br>drop()   → supprime toute la <span class="kw">collection</span> (structure + données)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q12</span>
+        <span class="q-text">Quelle est la différence entre insert() et save() ?</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">insert() → ajoute toujours un nouveau document<br>save()   → ajoute si _id inexistant, <span class="kw">écrase</span> si _id existe déjà</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q13</span>
+        <span class="q-text">Expliquez ce que fait : db.personne.find({}, {nom:1, _id:0})</span>
+        <span class="badge-diff med">Moyen</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">- {} = pas de filtre (tous les documents)<br>- {nom:1} = afficher uniquement le champ "nom"<br>- {_id:0} = masquer le champ _id (affiché par défaut)<br>→ Résultat : liste de tous les noms, sans _id</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q14</span>
+        <span class="q-text">Quelle commande renomme le champ "note" en "score" pour tous les documents ?</span>
+        <span class="badge-diff hard">Difficile</span>
+        <span class="q-pts">2 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction</div>
+          <div class="corr-code">db.etudiant.<span class="fn">updateMany</span>({}, {<span class="op">$rename</span>: {<span class="str">note</span>: <span class="str">"score"</span>}})</div>
+        </div>
+        <div class="corr-expl">{} en premier paramètre = sélectionner TOUS les documents de la collection.</div>
+      </div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head">
+        <span class="q-num">Q15</span>
+        <span class="q-text">Créer la base "univ", la collection "etudiants", insérer 2 étudiants, puis supprimer la base.</span>
+        <span class="badge-diff hard">Difficile</span>
+        <span class="q-pts">4 pts</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="corr-box">
+          <div class="corr-label">✓ Correction complète</div>
+          <div class="corr-code"><span class="cm">// 1. Créer/sélectionner la base</span>
+<span class="kw">use</span> univ
+
+<span class="cm">// 2. Créer la collection</span>
+db.<span class="fn">createCollection</span>(<span class="str">'etudiants'</span>)
+
+<span class="cm">// 3. Insérer 2 étudiants</span>
+db.etudiants.<span class="fn">insert</span>([
+  {<span class="str">nom</span>:<span class="str">"Rami"</span>, <span class="str">note</span>:15},
+  {<span class="str">nom</span>:<span class="str">"Sara"</span>, <span class="str">note</span>:17}
+])
+
+<span class="cm">// 4. Supprimer la base</span>
+db.<span class="fn">dropDatabase</span>()</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 08 DS ─── -->
+<div id="ds">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag">Chapitre 08</div>
+    <h2 class="section-title">Devoir <span>Surveillé</span></h2>
+    <p class="section-desc">Sujet type DS — à traiter en conditions d'examen. Consultez les corrections en bas de chaque question.</p>
+  </div>
+
+  <div class="ds-sheet">
+    <div class="ds-header">
+      <div>
+        <div class="ds-school">Université Mohammed Premier<small>École Supérieure de Technologie · Nador</small></div>
+      </div>
+      <div class="ds-divider"></div>
+      <div class="ds-info">
+        <p>Filière : <span>Ingénierie Logicielle &amp; Cybersécurité</span></p>
+        <p>Module : <span>Bases de données NoSQL</span></p>
+        <p>Niveau : <span>1ère année</span></p>
+        <p>Durée : <span>1h30</span></p>
+        <p>Documents : <span>Non autorisés</span></p>
+        <p>Total : <span>20 points</span></p>
+      </div>
+    </div>
+    <div class="ds-body">
+      <div class="ds-instructions">
+        <p><strong>Instructions :</strong> Répondre à toutes les questions. Pour les requêtes MongoDB, préciser la syntaxe exacte du shell. Soigner la présentation.</p>
+      </div>
+
+      <!-- EX 1 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 1 — Concepts théoriques <span>6 pts</span></div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.1 (1 pt)</strong> Qu'est-ce qu'un SGBD NoSQL orienté documents ? Donnez un exemple.</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">
+Un SGBD NoSQL orienté documents stocke les données sous forme de documents (JSON/BSON) sans schéma fixe obligatoire.
+Exemple : MongoDB (créé en 2007, open-source, développé en C++)
+          </div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.2 (2 pts)</strong> Établissez une correspondance entre les concepts SQL et MongoDB (complétez le tableau) :</div>
+          <table class="comp-table" style="margin:10px 0">
+            <thead><tr><th>SQL</th><th>MongoDB</th></tr></thead>
+            <tbody>
+              <tr><td>Base de données</td><td>?</td></tr>
+              <tr><td>Table</td><td>?</td></tr>
+              <tr><td>Enregistrement</td><td>?</td></tr>
+              <tr><td>Clé primaire</td><td>?</td></tr>
+            </tbody>
+          </table>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">
+Base de données → Base de données | Table → Collection | Enregistrement → Document | Clé primaire → _id (ObjectId)
+          </div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.3 (1 pt)</strong> Quelle est la différence principale entre une collection MongoDB et une table SQL ?</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">
+En SQL : tous les tuples d'une table ont les mêmes colonnes (schéma fixe).
+En MongoDB : les documents d'une collection peuvent avoir des champs différents (schéma flexible/sans contrainte de colonnes).
+          </div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.4 (2 pts)</strong> Expliquez le rôle des commandes : mongod, mongo, mongoimport.</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">
+mongod      → Démarrer le serveur MongoDB
+mongo       → Démarrer une connexion client (shell JavaScript)
+mongoimport → Importer une base de données depuis un fichier
+          </div>
+        </div>
+      </div>
+
+      <!-- EX 2 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 2 — Opérations CRUD <span>10 pts</span></div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px;background:var(--off);padding:10px 14px;border-radius:4px">On dispose d'une collection <code style="color:var(--navy2)">produit</code> avec les champs : <strong>nom</strong>, <strong>prix</strong>, <strong>categorie</strong>, <strong>stock</strong>.</p>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.1 (1 pt)</strong> Créer la base "magasin" et la collection "produit".</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">use magasin
+db.createCollection('produit')</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.2 (2 pts)</strong> Insérer en une seule requête les 3 produits suivants :<br>— Laptop, 8000 DH, Informatique, stock:10<br>— Clavier, 250 DH, Informatique, stock:50<br>— Chaise, 1200 DH, Mobilier, stock:20</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.insert([
+  {nom:"Laptop",  prix:8000, categorie:"Informatique", stock:10},
+  {nom:"Clavier", prix:250,  categorie:"Informatique", stock:50},
+  {nom:"Chaise",  prix:1200, categorie:"Mobilier",     stock:20}
+])</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.3 (1 pt)</strong> Afficher tous les produits de la catégorie "Informatique".</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.find({categorie: "Informatique"})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.4 (1 pt)</strong> Afficher uniquement le nom et le prix (sans _id) de tous les produits.</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.find({}, {nom:1, prix:1, _id:0})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.5 (2 pts)</strong> Augmenter le stock du "Laptop" de 5 unités ET modifier son prix à 7500 DH — en une seule requête.</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.update(
+  {nom: "Laptop"},
+  {$inc: {stock: 5}, $set: {prix: 7500}}
+)</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.6 (1 pt)</strong> Afficher les 2 produits les plus chers (tri par prix décroissant, limité à 2).</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.find().sort({prix: -1}).limit(2)</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.7 (1 pt)</strong> Supprimer tous les produits de la catégorie "Mobilier".</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.remove({categorie: "Mobilier"})
+// ou : db.produit.deleteMany({categorie: "Mobilier"})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.8 (1 pt)</strong> Renommer le champ "categorie" en "type" pour tous les produits.</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.updateMany({}, {$rename: {categorie: "type"}})</div>
+        </div>
+      </div>
+
+      <!-- EX 3 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 3 — Analyse de requêtes <span>4 pts</span></div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.1 (2 pts)</strong> Que fait cette requête ? Expliquez chaque partie :<br><code style="background:var(--off);padding:4px 8px;border-radius:4px;font-size:13px;display:block;margin-top:6px">db.produit.update({nom:"Clavier"}, {$unset:{prix:1}}, {multi:true})</code></div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">
+{nom:"Clavier"} → Sélectionner les documents dont le nom est "Clavier"
+{$unset:{prix:1}} → Supprimer le champ "prix" des documents sélectionnés
+{multi:true} → Appliquer la modification à TOUS les documents correspondants
+(équivalent à updateMany)
+          </div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.2 (2 pts)</strong> Écrire une requête pour : compter le nombre de produits dont le stock est inférieur à 15 (utiliser $lt).</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.produit.find({stock: {$lt: 15}}).count()
+
+// Opérateurs de comparaison :
+// $lt  → inférieur à (less than)
+// $lte → inférieur ou égal
+// $gt  → supérieur à (greater than)
+// $gte → supérieur ou égal
+// $ne  → différent de (not equal)</div>
+        </div>
+      </div>
+
+    </div><!-- /ds-body -->
+  </div><!-- /ds-sheet -->
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SÉANCE 05 — REGEX · TABLEAUX · OPÉRATEURS
+     ════════════════════════════════════════════ -->
+
+<!-- S05 BANNER -->
+<div class="s05-banner">
+  <h2>Séance <span>05</span> — MongoDB Avancé</h2>
+  <p>Expressions régulières · Opérations sur tableaux · Opérateurs de comparaison &amp; logiques</p>
+</div>
+
+<!-- ─── 09 EXPRESSIONS RÉGULIÈRES ─── -->
+<div id="s05">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag" style="color:var(--red)">Chapitre 09 · Séance 05</div>
+    <h2 class="section-title">Expressions <span>Régulières</span></h2>
+    <p class="section-desc">MongoDB supporte nativement les regex JavaScript pour filtrer les documents selon des patterns textuels.</p>
+  </div>
+
+  <div style="background:var(--dark);border-radius:8px;border:1px solid rgba(200,168,80,.2);overflow:hidden;margin-bottom:28px">
+    <div style="background:rgba(200,168,80,.1);padding:10px 18px;border-bottom:1px solid rgba(200,168,80,.15);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1px">SYNTAXE REGEX EN MONGODB</span>
+      <div style="display:flex;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#ff5f57;display:block"></span><span style="width:10px;height:10px;border-radius:50%;background:#febc2e;display:block"></span><span style="width:10px;height:10px;border-radius:50%;background:#28c840;display:block"></span></div>
+    </div>
+    <pre style="padding:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.9;color:#e8e6df">
+<span style="color:#888;font-style:italic">// Noms commençant par "w" — ^ = début de chaîne</span>
+db.personne.find({name:<span style="color:#E6C46A">/^w/</span>})
+
+<span style="color:#888;font-style:italic">// Noms se terminant par "k" — $ = fin de chaîne</span>
+db.personne.find({name:<span style="color:#E6C46A">/k$/</span>})
+
+<span style="color:#888;font-style:italic">// Noms commençant par "e" ou "h" — [] = ensemble</span>
+db.personne.find({name:<span style="color:#E6C46A">/^[eh]/</span>})
+
+<span style="color:#888;font-style:italic">// Noms commençant par lettre entre "e" et "w"</span>
+db.personne.find({name:<span style="color:#E6C46A">/^[e-w]/</span>})
+</pre>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:20px;margin-bottom:16px;color:var(--navy)">Symboles des Expressions Régulières</h3>
+  <div class="regex-grid">
+    <div class="regex-card"><div class="rx-sym">^</div><div class="rx-desc">Indique le début de la chaîne</div><div class="rx-ex">/^w/ → commence par w</div></div>
+    <div class="regex-card"><div class="rx-sym">$</div><div class="rx-desc">Indique la fin de la chaîne</div><div class="rx-ex">/k$/ → se termine par k</div></div>
+    <div class="regex-card"><div class="rx-sym">[eh]</div><div class="rx-desc">Ensemble de caractères possibles</div><div class="rx-ex">/^[eh]/ → e ou h en début</div></div>
+    <div class="regex-card"><div class="rx-sym">[e-w]</div><div class="rx-desc">Plage de caractères</div><div class="rx-ex">/^[e-w]/ → lettre entre e et w</div></div>
+    <div class="regex-card"><div class="rx-sym">x?</div><div class="rx-desc">x est facultatif (0 ou 1 fois)</div><div class="rx-ex">/colou?r/ → color ou colour</div></div>
+    <div class="regex-card"><div class="rx-sym">x+</div><div class="rx-desc">x obligatoire (1 ou plusieurs fois)</div><div class="rx-ex">/ab+c/ → abc, abbc…</div></div>
+    <div class="regex-card"><div class="rx-sym">x*</div><div class="rx-desc">x facultatif (0, 1 ou plusieurs fois)</div><div class="rx-ex">/ab*c/ → ac, abc, abbc…</div></div>
+    <div class="regex-card"><div class="rx-sym">x{2,4}</div><div class="rx-desc">x répété entre 2 et 4 fois</div><div class="rx-ex">/a{2,4}/ → aa, aaa, aaaa</div></div>
+    <div class="regex-card"><div class="rx-sym">.</div><div class="rx-desc">Un caractère quelconque</div><div class="rx-ex">/w.ck/ → wick, wack, wock…</div></div>
+    <div class="regex-card"><div class="rx-sym">|</div><div class="rx-desc">OU logique</div><div class="rx-ex">/cat|dog/ → cat ou dog</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 10 OPÉRATIONS SUR TABLEAUX ─── -->
+<div id="arrays" style="background:var(--white)">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag" style="color:var(--red)">Chapitre 10 · Séance 05</div>
+    <h2 class="section-title">Opérations sur les <span>Tableaux</span></h2>
+    <p class="section-desc">MongoDB offre des opérateurs puissants pour manipuler les champs de type Array dans les documents.</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('t-push','',this)">$push / $each</button>
+    <button class="tab" onclick="showTab('t-pop','',this)">$pop</button>
+    <button class="tab" onclick="showTab('t-pull','',this)">$pull / $pullAll</button>
+    <button class="tab" onclick="showTab('t-slice','',this)">$slice / $sort</button>
+    <button class="tab" onclick="showTab('t-objet','',this)">Tableau d'objets</button>
+  </div>
+
+  <!-- PUSH -->
+  <div id="t-push" class="tab-content active">
+    <div style="background:rgba(200,168,80,.06);border:1px solid rgba(200,168,80,.2);border-radius:6px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:var(--gray)">
+      Document de départ : <code style="color:var(--navy2);font-family:var(--mono)">{ _id:5, nom:'wick', sport:['foot','hand','tennis'] }</code>
+    </div>
+    <div class="code-block"><div class="code-header"><span class="code-lang">$push — Ajouter au tableau</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:#e8e6df"><span style="color:#888">// Ajouter 1 élément</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$push</span>: {<span style="color:#7ec9a0">sport</span>: <span style="color:#7ec9a0">"basket"</span>}})
+
+<span style="color:#888">// Résultat → sport: ['foot','hand','tennis','basket']</span>
+
+<span style="color:#888">// Ajouter plusieurs éléments avec $each</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$push</span>: {
+  <span style="color:#7ec9a0">sport</span>: {<span style="color:#E6C46A">$each</span>: [<span style="color:#7ec9a0">'basket'</span>, <span style="color:#7ec9a0">'sky'</span>]}
+}})
+
+<span style="color:#888">// Insérer à une position précise avec $position</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$push</span>: {
+  <span style="color:#7ec9a0">sport</span>: {<span style="color:#E6C46A">$each</span>: [<span style="color:#7ec9a0">'volley'</span>], <span style="color:#E6C46A">$position</span>: 2}
+}})
+<span style="color:#888">// → insère 'volley' à l'index 2 (décale les autres)</span></pre></div>
+  </div>
+
+  <!-- POP -->
+  <div id="t-pop" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">$pop — Supprimer premier ou dernier</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:#e8e6df"><span style="color:#888">// Supprimer le PREMIER élément : valeur -1</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$pop</span>: {<span style="color:#7ec9a0">sport</span>: -1}})
+
+<span style="color:#888">// Supprimer le DERNIER élément : valeur 1</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$pop</span>: {<span style="color:#7ec9a0">sport</span>: 1}})</pre></div>
+    <div style="margin-top:12px;background:rgba(200,168,80,.08);border:1px solid rgba(200,168,80,.2);border-radius:4px;padding:10px 14px;font-size:12px;color:var(--gray)">
+      💡 <strong>-1</strong> = premier élément du tableau · <strong>1</strong> = dernier élément du tableau
+    </div>
+  </div>
+
+  <!-- PULL -->
+  <div id="t-pull" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">$pull / $pullAll — Supprimer par valeur</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:#e8e6df"><span style="color:#888">// Supprimer un élément spécifique</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$pull</span>: {<span style="color:#7ec9a0">sport</span>: <span style="color:#7ec9a0">"foot"</span>}})
+
+<span style="color:#888">// Supprimer plusieurs éléments avec $in</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$pull</span>: {
+  <span style="color:#7ec9a0">sport</span>: {<span style="color:#E6C46A">$in</span>: [<span style="color:#7ec9a0">'hockey'</span>, <span style="color:#7ec9a0">'basket'</span>]}
+}})
+
+<span style="color:#888">// Supprimer tous les éléments d'un tableau</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 5}, {<span style="color:#E6C46A">$pullAll</span>: {
+  <span style="color:#7ec9a0">sport</span>: [<span style="color:#7ec9a0">'foot'</span>, <span style="color:#7ec9a0">'hand'</span>, <span style="color:#7ec9a0">'tennis'</span>]
+}})</pre></div>
+  </div>
+
+  <!-- SLICE / SORT -->
+  <div id="t-slice" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">$slice / $sort — Contrôle du tableau</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:#e8e6df"><span style="color:#888">// $slice:-5 → garde les 5 DERNIERS après push</span>
+<span style="color:#888">// Doc: {_id:6, sport:['foot','hand','tennis']}</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 6}, {<span style="color:#E6C46A">$push</span>: {
+  <span style="color:#7ec9a0">sport</span>: {
+    <span style="color:#E6C46A">$each</span>: [<span style="color:#7ec9a0">'hockey'</span>, <span style="color:#7ec9a0">'sky'</span>, <span style="color:#7ec9a0">'volley'</span>],
+    <span style="color:#E6C46A">$slice</span>: -5
+  }
+}})
+<span style="color:#888">// Résultat: ['hand','tennis','hockey','sky','volley']</span>
+
+<span style="color:#888">// $slice:5 → garde les 5 PREMIERS après push</span>
+<span style="color:#888">// Doc: {_id:7, sport:['foot','hand','tennis']}</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 7}, {<span style="color:#E6C46A">$push</span>: {
+  <span style="color:#7ec9a0">sport</span>: {<span style="color:#E6C46A">$each</span>: [<span style="color:#7ec9a0">'hockey'</span>,<span style="color:#7ec9a0">'sky'</span>,<span style="color:#7ec9a0">'volley'</span>], <span style="color:#E6C46A">$slice</span>: 5}
+}})
+<span style="color:#888">// Résultat: ['foot','hand','tennis','hockey','sky']</span>
+
+<span style="color:#888">// $sort:1 → trie alphabétiquement après push</span>
+<span style="color:#888">// Doc: {_id:8, sport:['hand','foot','tennis']}</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 8}, {<span style="color:#E6C46A">$push</span>: {
+  <span style="color:#7ec9a0">sport</span>: {<span style="color:#E6C46A">$each</span>: [<span style="color:#7ec9a0">'sky'</span>,<span style="color:#7ec9a0">'volley'</span>,<span style="color:#7ec9a0">'hockey'</span>], <span style="color:#E6C46A">$sort</span>: 1}
+}})
+<span style="color:#888">// Résultat: ['foot','hand','hockey','sky','tennis','volley']</span></pre></div>
+  </div>
+
+  <!-- TABLEAU D'OBJETS -->
+  <div id="t-objet" class="tab-content">
+    <div class="code-block"><div class="code-header"><span class="code-lang">Tableau d'objets — $push, $pull, $elemMatch</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:#e8e6df"><span style="color:#888">// Document avec tableau d'objets :</span>
+db.personne.insert({
+  _id: 10, nom: <span style="color:#7ec9a0">'wick'</span>,
+  notes: [
+    {<span style="color:#7ec9a0">'programmation'</span>: 17, <span style="color:#7ec9a0">'coefficient'</span>: 4},
+    {<span style="color:#7ec9a0">'OS'</span>: 10, <span style="color:#7ec9a0">'coefficient'</span>: 2}
+  ]
+})
+
+<span style="color:#888">// Ajouter un objet au tableau</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 10}, {<span style="color:#E6C46A">$push</span>: {
+  notes: {<span style="color:#7ec9a0">'compilation'</span>: 15, <span style="color:#7ec9a0">'coefficient'</span>: 1}
+}})
+
+<span style="color:#888">// Supprimer un objet — ATTENTION : $pull supprime même</span>
+<span style="color:#888">// si l'objet a des attributs supplémentaires !</span>
+<span style="color:#888">// Solution correcte : utiliser $elemMatch</span>
+db.personne.update({<span style="color:#7ec9a0">_id</span>: 11}, {<span style="color:#E6C46A">$pull</span>: {
+  notes: {<span style="color:#E6C46A">$elemMatch</span>: {<span style="color:#7ec9a0">'programmation'</span>: 17, <span style="color:#7ec9a0">'coefficient'</span>: 4}}
+}})
+
+<span style="color:#888">// Chercher dans un tableau d'objets</span>
+db.personne.find({<span style="color:#7ec9a0">"notes.programmation"</span>: {<span style="color:#E6C46A">$ne</span>:17}})</pre></div>
+    <div style="margin-top:12px;background:rgba(178,34,34,.08);border:1px solid rgba(178,34,34,.2);border-radius:4px;padding:10px 14px;font-size:12px;color:var(--gray)">
+      ⚠ <strong>Attention :</strong> Sans <code>$elemMatch</code>, <code>$pull</code> supprime l'objet même s'il n'y a pas de correspondance complète (si l'objet a des attributs supplémentaires non précisés).
+    </div>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:20px;margin:32px 0 16px;color:var(--navy)">Récapitulatif des opérateurs de tableau</h3>
+  <div class="array-op-grid">
+    <div class="aop-card"><div class="aop-name">$push</div><div class="aop-desc">Ajouter un élément à la fin du tableau</div></div>
+    <div class="aop-card"><div class="aop-name">$pop</div><div class="aop-desc">Supprimer premier (-1) ou dernier (1) élément</div></div>
+    <div class="aop-card"><div class="aop-name">$pull</div><div class="aop-desc">Supprimer une ou plusieurs valeurs du tableau</div></div>
+    <div class="aop-card"><div class="aop-name">$pullAll</div><div class="aop-desc">Supprimer tous les éléments listés</div></div>
+    <div class="aop-card"><div class="aop-name">$each</div><div class="aop-desc">Ajouter plusieurs éléments avec $push</div></div>
+    <div class="aop-card"><div class="aop-name">$position</div><div class="aop-desc">Insérer à une position précise (avec $push)</div></div>
+    <div class="aop-card"><div class="aop-name">$slice</div><div class="aop-desc">Garder N premiers (>0) ou derniers (<0) éléments</div></div>
+    <div class="aop-card"><div class="aop-name">$sort</div><div class="aop-desc">Trier le tableau après insertion (1 ou -1)</div></div>
+    <div class="aop-card"><div class="aop-name">$elemMatch</div><div class="aop-desc">Correspondance exacte sur un objet dans un tableau</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 11 OPÉRATEURS COMPARAISON & LOGIQUES ─── -->
+<div id="operateurscomp">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag" style="color:var(--red)">Chapitre 11 · Séance 05</div>
+    <h2 class="section-title">Opérateurs de <span>Comparaison &amp; Logiques</span></h2>
+    <p class="section-desc">MongoDB dispose d'opérateurs similaires aux BDR pour filtrer les documents selon des conditions complexes.</p>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:20px;margin-bottom:16px;color:var(--navy)">Opérateurs de comparaison</h3>
+  <div class="comp-op-grid">
+    <div class="cop-card"><div class="cop-sym">$gt</div><div class="cop-info"><strong>Supérieur à</strong><span>"a":{$gt:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$gte</div><div class="cop-info"><strong>Supérieur ou égal</strong><span>"a":{$gte:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$lt</div><div class="cop-info"><strong>Inférieur à</strong><span>"a":{$lt:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$lte</div><div class="cop-info"><strong>Inférieur ou égal</strong><span>"a":{$lte:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$eq</div><div class="cop-info"><strong>Égal à</strong><span>"a":{$eq:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$ne</div><div class="cop-info"><strong>Différent de</strong><span>"a":{$ne:10}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$in</div><div class="cop-info"><strong>Dans la liste</strong><span>"a":{$in:[10,12,15]}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$nin</div><div class="cop-info"><strong>Pas dans la liste</strong><span>"a":{$nin:[10,12]}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$exists</div><div class="cop-info"><strong>Le champ existe</strong><span>"a":{$exists:true}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$size</div><div class="cop-info"><strong>Taille du tableau</strong><span>"a":{$size:5}</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$mod</div><div class="cop-info"><strong>Modulo</strong><span>age:{$mod:[5,0]}</span></div></div>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:20px;margin:28px 0 16px;color:var(--navy)">Opérateurs logiques</h3>
+  <div class="comp-op-grid">
+    <div class="cop-card"><div class="cop-sym">$and</div><div class="cop-info"><strong>ET logique</strong><span>Toutes conditions vraies</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$or</div><div class="cop-info"><strong>OU logique</strong><span>Au moins une vraie</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$not</div><div class="cop-info"><strong>NON logique</strong><span>Inverse la condition</span></div></div>
+    <div class="cop-card"><div class="cop-sym">$nor</div><div class="cop-info"><strong>NI l'un NI l'autre</strong><span>Aucune condition vraie</span></div></div>
+  </div>
+
+  <div style="margin-top:28px">
+    <div class="code-block"><div class="code-header"><span class="code-lang">EXEMPLES PRATIQUES — Collection etudiant</span><div class="code-dots"><span></span><span></span><span></span></div></div><pre style="padding:16px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.9;color:#e8e6df"><span style="color:#888">// Données : {_id:1,nom:"wick",notes:[10,15,12],age:19}
+//           {_id:2,nom:"bob",notes:[18,8,12],age:35}
+//           {_id:3,nom:"wolf",notes:[7,6,13],age:25}
+//           {_id:4,nom:"green",notes:[18,16,9],age:22}</span>
+
+<span style="color:#888">// Étudiants de plus de 20 ans</span>
+db.etudiant.find({<span style="color:#7ec9a0">"age"</span>: {<span style="color:#E6C46A">$gt</span>: 20}})
+
+<span style="color:#888">// Étudiants entre 20 et 30 ans ($and)</span>
+db.etudiant.find({<span style="color:#E6C46A">$and</span>: [
+  {age: {<span style="color:#E6C46A">$gte</span>: 20}},
+  {age: {<span style="color:#E6C46A">$lte</span>: 30}}
+]})
+
+<span style="color:#888">// Dont le champ "name" existe</span>
+db.personne.find({name: {<span style="color:#E6C46A">$exists</span>: <span style="color:#E6C46A">true</span>}})
+
+<span style="color:#888">// Dont l'âge est divisible par 5</span>
+db.etudiant.find({age: {<span style="color:#E6C46A">$mod</span>: [5, 0]}})
+
+<span style="color:#888">// Note en programmation ≠ 17 (dans tableau d'objets)</span>
+db.personne.find({<span style="color:#7ec9a0">"notes.programmation"</span>: {<span style="color:#E6C46A">$ne</span>: 17}})</pre></div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 12 ÉVALUATION S05 ─── -->
+<div id="evaluation2" style="background:var(--navy)">
+<div class="section dark-section">
+  <div class="section-header">
+    <div class="section-tag" style="color:#e05555">Chapitre 12 · Séance 05</div>
+    <h2 class="section-title">Évaluation <span style="color:#e05555">formative S05</span></h2>
+    <p class="section-desc">Régex, tableaux, opérateurs de comparaison et logiques. Révision complète séance 05.</p>
+  </div>
+
+  <div class="eval-intro">
+    <div class="eval-logo">EST</div>
+    <div class="eval-meta">
+      <h2>Test de révision — Séance 05</h2>
+      <p>Expressions régulières · Arrays · Opérateurs</p>
+    </div>
+    <div class="eval-stats">
+      <div class="eval-stat"><div class="eval-stat-num">14</div><div class="eval-stat-lbl">Questions</div></div>
+      <div class="eval-stat"><div class="eval-stat-num">28</div><div class="eval-stat-lbl">Points</div></div>
+      <div class="eval-stat"><div class="eval-stat-num">3</div><div class="eval-stat-lbl">Parties</div></div>
+    </div>
+  </div>
+
+  <!-- Partie A -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie A — Expressions régulières <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(8 pts)</span></div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q1</span><span class="q-text">Écrire la requête pour chercher les personnes dont le nom commence par "a"</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.find({name: <span class="kw">/^a/</span>})</div></div><div class="corr-expl">^ = début de chaîne · /^a/ = le nom doit commencer par "a"</div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q2</span><span class="q-text">Chercher les personnes dont le nom se termine par "n"</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.find({name: <span class="kw">/n$/</span>})</div></div><div class="corr-expl">$ = fin de chaîne · /n$/ = le nom se termine par "n"</div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q3</span><span class="q-text">Chercher les personnes dont le nom commence par "b", "c" ou "d"</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.find({name: <span class="kw">/^[bcd]/</span>})<br><span class="cm">// ou avec plage :</span><br>db.personne.find({name: <span class="kw">/^[b-d]/</span>})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q4</span><span class="q-text">Quelle est la différence entre x? et x+ en regex ?</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">x? → x est FACULTATIF (0 ou 1 fois)<br>x+ → x est OBLIGATOIRE (1 ou plusieurs fois)<br>x* → x facultatif (0, 1 ou plusieurs fois)</div></div></div>
+    </div>
+  </div>
+
+  <!-- Partie B -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie B — Opérations sur tableaux <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(12 pts)</span></div>
+    <p style="font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px;font-family:var(--mono)">Document : { _id:5, nom:'wick', sport:['foot','hand','tennis'] }</p>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q5</span><span class="q-text">Ajouter "basket" au tableau sport</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.update({<span class="str">_id</span>: 5}, {<span class="op">$push</span>: {<span class="str">sport</span>: <span class="str">"basket"</span>}})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q6</span><span class="q-text">Ajouter "basket" et "sky" en une seule requête</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.update({<span class="str">_id</span>: 5}, {<span class="op">$push</span>: {<br>&nbsp; <span class="str">sport</span>: {<span class="op">$each</span>: [<span class="str">'basket'</span>, <span class="str">'sky'</span>]}<br>}})</div></div><div class="corr-expl">$push s'utilise avec $each pour ajouter plusieurs éléments d'un coup.</div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q7</span><span class="q-text">Supprimer "foot" du tableau sport</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.update({<span class="str">_id</span>: 5}, {<span class="op">$pull</span>: {<span class="str">sport</span>: <span class="str">"foot"</span>}})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q8</span><span class="q-text">Quelle est la différence entre $pop:-1 et $pop:1 ?</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">$pop: {sport: -1} → supprime le PREMIER élément<br>$pop: {sport:  1} → supprime le DERNIER élément</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q9</span><span class="q-text">Ajouter 3 sports et ne garder que les 5 derniers dans le tableau</span><span class="badge-diff hard">Difficile</span><span class="q-pts">4 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.personne.update({<span class="str">_id</span>: 6}, {<span class="op">$push</span>: {<br>&nbsp; <span class="str">sport</span>: {<br>&nbsp;&nbsp;&nbsp; <span class="op">$each</span>: [<span class="str">'hockey'</span>, <span class="str">'sky'</span>, <span class="str">'volley'</span>],<br>&nbsp;&nbsp;&nbsp; <span class="op">$slice</span>: -5<br>&nbsp; }<br>}})</div></div><div class="corr-expl">$slice:-5 garde les 5 derniers · $slice:5 garde les 5 premiers.</div></div>
+    </div>
+  </div>
+
+  <!-- Partie C -->
+  <div class="q-part">
+    <div class="q-part-title" style="color:var(--white)">Partie C — Opérateurs de comparaison <span style="font-size:14px;font-family:var(--mono);color:var(--gold);font-weight:400">(8 pts)</span></div>
+    <p style="font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px;font-family:var(--mono)">Collection etudiant : {nom, notes:[...], age}</p>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q10</span><span class="q-text">Afficher les étudiants dont l'âge est supérieur à 20</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.etudiant.find({"age": {<span class="op">$gt</span>: 20}})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q11</span><span class="q-text">Afficher les étudiants âgés entre 20 et 30 ans inclus</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.etudiant.find({<span class="op">$and</span>: [<br>&nbsp; {age: {<span class="op">$gte</span>: 20}},<br>&nbsp; {age: {<span class="op">$lte</span>: 30}}<br>]})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q12</span><span class="q-text">Afficher les étudiants dont le champ "ville" existe</span><span class="badge-diff easy">Facile</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.etudiant.find({ville: {<span class="op">$exists</span>: <span class="kw">true</span>}})</div></div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q13</span><span class="q-text">Afficher les étudiants dont l'âge est divisible par 5</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.etudiant.find({age: {<span class="op">$mod</span>: [5, 0]}})</div></div><div class="corr-expl">$mod:[diviseur, reste] → cherche les docs dont age % 5 == 0</div></div>
+    </div>
+
+    <div class="q-card" onclick="toggleQ(this)">
+      <div class="q-head"><span class="q-num">Q14</span><span class="q-text">Afficher les étudiants dont l'âge est 19, 22 ou 35</span><span class="badge-diff med">Moyen</span><span class="q-pts">2 pts</span><span class="q-chevron">▶</span></div>
+      <div class="q-body"><div class="corr-box"><div class="corr-label">✓ Correction</div><div class="corr-code">db.etudiant.find({age: {<span class="op">$in</span>: [19, 22, 35]}})</div></div><div class="corr-expl">$in:[val1,val2,...] → équivalent de "WHERE age IN (19,22,35)" en SQL</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── 13 DS SÉANCE 05 ─── -->
+<div id="ds2" style="background:var(--off)">
+<div class="section">
+  <div class="section-header">
+    <div class="section-tag" style="color:var(--red)">Chapitre 13 · Séance 05</div>
+    <h2 class="section-title">Devoir Surveillé <span style="color:var(--red)">S05</span></h2>
+    <p class="section-desc">Sujet type DS portant sur les regex, les tableaux et les opérateurs. Durée : 1h30.</p>
+  </div>
+
+  <div class="ds-sheet">
+    <div class="ds-header">
+      <div>
+        <div class="ds-school">Université Mohammed Premier<small>École Supérieure de Technologie · Nador</small></div>
+      </div>
+      <div class="ds-divider"></div>
+      <div class="ds-info">
+        <p>Filière : <span>Ingénierie Logicielle &amp; Cybersécurité</span></p>
+        <p>Module : <span>Bases de données NoSQL</span></p>
+        <p>Niveau : <span>1ère année</span></p>
+        <p>Durée : <span>1h30</span></p>
+        <p>Documents : <span>Non autorisés</span></p>
+        <p>Total : <span>20 points</span></p>
+      </div>
+    </div>
+    <div class="ds-body">
+      <div class="ds-instructions">
+        <p><strong>Instructions :</strong> Ce devoir porte sur la séance 05 (regex, tableaux, opérateurs). Préciser la syntaxe exacte. Toute réponse incomplète sera partiellement notée.</p>
+      </div>
+
+      <!-- EX 1 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 1 — Expressions régulières <span>5 pts</span></div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.1 (1 pt)</strong> Expliquer la syntaxe d'une expression régulière dans MongoDB. Que représentent les deux <code>/</code> ?</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">Les deux / délimitent le début et la fin de l'expression régulière (comme en JavaScript).
+Syntaxe : {champ: /pattern/}
+Exemple : {name:/^w/} → nom commençant par w</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.2 (2 pts)</strong> Écrire les requêtes pour : (a) les noms commençant par "m" — (b) les noms se terminant par "i"</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">(a) db.personne.find({name: /^m/})   // ^ = début
+(b) db.personne.find({name: /i$/})   // $ = fin</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>1.3 (2 pts)</strong> Écrire la requête pour trouver les noms commençant par une lettre entre "a" et "f". Puis les noms commençant par "a" ou "z".</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">// Lettre entre a et f :
+db.personne.find({name: /^[a-f]/})
+
+// Commence par a ou z :
+db.personne.find({name: /^[az]/})</div>
+        </div>
+      </div>
+
+      <!-- EX 2 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 2 — Tableaux MongoDB <span>9 pts</span></div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:14px;background:var(--off);padding:10px 14px;border-radius:4px">
+          Collection <code style="color:var(--navy2)">joueur</code> — Document de travail :<br>
+          <code style="color:var(--navy2)">{ _id: 1, nom:"Rami", sports:["foot","tennis","natation"] }</code>
+        </p>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.1 (1 pt)</strong> Ajouter "basketball" au tableau sports du joueur _id:1</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$push: {sports: "basketball"}})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.2 (2 pts)</strong> Ajouter "volleyball" et "rugby" en une seule requête</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$push: {
+  sports: {$each: ["volleyball", "rugby"]}
+}})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.3 (1 pt)</strong> Supprimer "tennis" du tableau sports</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$pull: {sports: "tennis"}})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.4 (1 pt)</strong> Supprimer le premier élément du tableau sports</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$pop: {sports: -1}})</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.5 (2 pts)</strong> Insérer "handball" à la position 1 (index 1) du tableau</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$push: {
+  sports: {$each: ["handball"], $position: 1}
+}})
+// La première position est l'index 0</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>2.6 (2 pts)</strong> Insérer "golf" et "ski" en ne gardant que les 4 derniers éléments du tableau</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.joueur.update({_id: 1}, {$push: {
+  sports: {
+    $each: ["golf", "ski"],
+    $slice: -4
+  }
+}})</div>
+        </div>
+      </div>
+
+      <!-- EX 3 -->
+      <div class="ds-ex">
+        <div class="ds-ex-title">Exercice 3 — Opérateurs de comparaison &amp; logiques <span>6 pts</span></div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:14px;background:var(--off);padding:10px 14px;border-radius:4px">
+          Collection <code style="color:var(--navy2)">etudiant</code> :<br>
+          <code style="color:var(--navy2)">{_id:1,"nom":"wick","notes":[10,15,12],"age":19}</code><br>
+          <code style="color:var(--navy2)">{_id:2,"nom":"bob","notes":[18,8,12],"age":35}</code><br>
+          <code style="color:var(--navy2)">{_id:3,"nom":"wolf","notes":[7,6,13],"age":25}</code><br>
+          <code style="color:var(--navy2)">{_id:4,"nom":"green","notes":[18,16,9],"age":22}</code>
+        </p>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.1 (1 pt)</strong> Sélectionner les étudiants âgés de plus de 20 ans</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.etudiant.find({"age": {$gt: 20}})
+// Résultat : bob(35), wolf(25), green(22)</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.2 (2 pts)</strong> Sélectionner les étudiants dont l'âge est entre 20 et 30 ans (inclus)</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.etudiant.find({$and: [
+  {age: {$gte: 20}},
+  {age: {$lte: 30}}
+]})
+// Résultat : wolf(25), green(22)</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.3 (1 pt)</strong> Afficher les étudiants dont le tableau notes a exactement 3 éléments</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">db.etudiant.find({notes: {$size: 3}})
+// Tous les étudiants ici ont 3 notes</div>
+        </div>
+
+        <div class="ds-q">
+          <div class="ds-q-text"><strong>3.4 (2 pts)</strong> Afficher les étudiants dont l'âge est divisible par 5. Quel opérateur utiliser ?</div>
+          <button class="show-answer-btn" onclick="revealAnswer(this)">Afficher la correction</button>
+          <div class="answer-area filled" style="display:none">// Opérateur : $mod
+db.etudiant.find({age: {$mod: [5, 0]}})
+// $mod:[diviseur, reste_attendu]
+// age % 5 == 0 → bob(35) et wolf(25)</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="foot-brand-name">EST Nador</div>
+        <div class="foot-brand-sub">Université Mohammed Premier</div>
+        <p>École Supérieure de Technologie de Nador — Filière Ingénierie Logicielle et Cybersécurité.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Cours S03</h4>
+        <ul>
+          <li onclick="scrollTo('cours',null)">Introduction MongoDB</li>
+          <li onclick="scrollTo('comparaison',null)">SQL vs MongoDB</li>
+          <li onclick="scrollTo('crud',null)">Opérations CRUD</li>
+          <li onclick="scrollTo('operateurs',null)">Opérateurs</li>
+          <li onclick="scrollTo('recherche',null)">Recherche</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Cours S05</h4>
+        <ul>
+          <li onclick="scrollTo('s05',null)">Expressions régulières</li>
+          <li onclick="scrollTo('arrays',null)">Tableaux</li>
+          <li onclick="scrollTo('operateurscomp',null)">Opérateurs comp.</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Évaluations &amp; DS</h4>
+        <ul>
+          <li onclick="scrollTo('evaluation',null)">Évaluation S03</li>
+          <li onclick="scrollTo('ds',null)">DS S03</li>
+          <li onclick="scrollTo('evaluation2',null)">Évaluation S05</li>
+          <li onclick="scrollTo('ds2',null)">DS S05</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Contact</h4>
+        <ul>
+          <li>Moustafa Al yarrudi</li>
+          <li>EST Nador</li>
+          <li>EST Nador</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2024–2025 Université Mohammed Premier · EST Nador · <span>Bases de données NoSQL</span></p>
+      <p>Moustafa Al yarrudi · Séances 03 &amp; 05 — MongoDB</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (window.scrollY / h * 100) + '%';
+});
+
+// Tab switching — scoped to parent section
+function showTab(id, prefix, btn) {
+  const section = btn.closest('.section') || btn.closest('div[id]').parentElement.parentElement;
+  section.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  section.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Chapter scroll
+function scrollTo(id, btn) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  if(btn) {
+    document.querySelectorAll('.ch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+
+// Nav active
+function setActive(el) {
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Toggle question
+function toggleQ(card) {
+  card.classList.toggle('open');
+}
+
+// Reveal answer in DS
+function revealAnswer(btn) {
+  const area = btn.nextElementSibling;
+  area.style.display = 'flex';
+  btn.style.display = 'none';
+}
+
+// Update chapter nav on scroll
+const sections = ['cours','comparaison','installation','crud','operateurs','recherche','evaluation','ds','s05','arrays','operateurscomp','evaluation2','ds2'];
+const chBtns = document.querySelectorAll('.ch-btn');
+window.addEventListener('scroll', () => {
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if(el && window.scrollY >= el.offsetTop - 200) current = i;
+  });
+  chBtns.forEach((b,i) => b.classList.toggle('active', i === current));
+});
+</script>
+</body>
+</html>
